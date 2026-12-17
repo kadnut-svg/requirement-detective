@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requirement Detective: นักสืบเก็บความต้องการ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Thai"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Thai', sans-serif;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #f8fafc 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-amber-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shadow-md shadow-amber-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-800 text-sm sm:text-base leading-tight">Requirement Detective</h1>
+                    <p class="text-[11px] sm:text-xs text-amber-700 font-medium">นักสืบเก็บความต้องการ (SAD)</p>
+                </div>
+            </div>
+
+            <!-- Live Stats -->
+            <div id="top-stats" class="hidden flex items-center gap-2 sm:gap-4">
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-amber-800">
+                    <span>❓</span>
+                    <span class="hidden sm:inline">โควตา:</span>
+                    <span id="stat-quota">8/8</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-800 text-amber-300 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold shadow-sm">
+                    <span>⭐</span>
+                    <span id="stat-score">0</span>
+                    <span class="hidden sm:inline">คะแนน</span>
+                </div>
+            </div>
+
+            <!-- Sound Toggle -->
+            <button id="sound-toggle" type="button" title="เปิด/ปิดเสียง" class="p-2.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 transition-colors flex items-center gap-1.5 text-xs font-medium">
+                <span id="sound-icon">🔊</span>
+                <span class="hidden md:inline" id="sound-label">เสียง: เปิด</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== SCREEN 1: START SCREEN ==================== -->
+        <section id="screen-start" class="fade-in max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border border-amber-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-800 via-slate-900 to-amber-900 text-white p-6 sm:p-10 relative overflow-hidden">
+                    <div class="absolute -right-10 -top-10 w-44 h-44 bg-amber-400/20 rounded-full blur-2xl"></div>
+                    <div class="absolute right-6 bottom-4 text-6xl sm:text-7xl opacity-20 select-none">🕵️‍♂️</div>
+                    <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold px-3 py-1 rounded-full mb-3">
+                        Interactive Role-Play Game • รายวิชาการวิเคราะห์และออกแบบระบบ
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold leading-snug">
+                        Requirement Detective<br>
+                        <span class="text-amber-400">นักสืบเก็บความต้องการ</span>
+                    </h2>
+                    <p class="mt-3 text-slate-300 text-sm sm:text-base max-w-xl leading-relaxed">
+                        รับบทเป็น <strong>System Analyst (SA)</strong> สัมภาษณ์ลูกค้า 3 คน เพื่อเก็บข้อมูลให้ครบทั้ง <span class="text-blue-300 font-semibold">FR</span>, <span class="text-emerald-300 font-semibold">NFR</span> และ <span class="text-purple-300 font-semibold">BR</span> ภายใต้โควตาคำถามที่จำกัด!
+                    </p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 flex items-start gap-4">
+                        <div class="text-3xl sm:text-4xl shrink-0">☕</div>
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-amber-700">กรณีศึกษาหลัก</div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">ระบบจองคิวและจัดการร้านกาแฟอัจฉริยะ (Smart Café Queue & POS)</h3>
+                            <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                                ร้านกาแฟยอดนิยมกำลังประสบปัญหาคิวตกหล่นช่วงชั่วโมงเร่งด่วน ลูกค้ารอนาน และยอดเงินปิดรอบไม่ตรงกัน คุณต้องสัมภาษณ์ผู้เกี่ยวข้องทั้ง 3 ฝ่ายก่อนเริ่มออกแบบระบบ
+                            </p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-slate-700 mb-3">📋 กติกาการเล่น</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                                <div class="font-bold text-slate-800 mb-1">1. เลือกสัมภาษณ์</div>
+                                <p class="text-slate-600">สลับคุยกับ <strong>เจ้าของร้าน</strong>, <strong>พนักงานหน้าเคาน์เตอร์</strong> และ <strong>ฝ่ายบัญชี</strong> ได้อิสระ</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                                <div class="font-bold text-slate-800 mb-1">2. โควตา 8 คำถาม</div>
+                                <p class="text-slate-600">เลือกคำถามปลายเปิด/เจาะจงที่ได้ข้อมูลจริง ระวังคำถามหลอกหรือคลุมเครือ!</p>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                                <div class="font-bold text-slate-800 mb-1">3. รอบโบนัส & สรุป</div>
+                                <p class="text-slate-600">คัดแยก FR / NFR / BR ท้ายเกม เพื่อรับคะแนนเพิ่มและดูยศ SA ของคุณ</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="player-name" class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อ-นามสกุล นักศึกษา (ไม่บังคับ)</label>
+                            <input type="text" id="player-name" placeholder="เช่น กิตติพงศ์ ใจดี" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 text-sm bg-white transition">
+                        </div>
+                        <div>
+                            <label for="player-id" class="block text-xs font-semibold text-slate-600 mb-1.5">รหัสนักศึกษา (ไม่บังคับ)</label>
+                            <input type="text" id="player-id" placeholder="เช่น 67012345" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400 text-sm bg-white transition">
+                        </div>
+                    </div>
+
+                    <button id="btn-start" type="button" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-base shadow-lg shadow-amber-200 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+                        <span>เริ่มภารกิจสัมภาษณ์ลูกค้า</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: INTERVIEW PHASE ==================== -->
+        <section id="screen-interview" class="hidden fade-in">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 bg-white border border-amber-200 rounded-2xl px-4 py-3 shadow-sm">
+                <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>ภารกิจ: เก็บ Requirements ให้ได้มากที่สุดจาก <strong>9 ข้อ</strong> (มีคำถามดีปนกับคำถามหลอก)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500">เก็บได้แล้ว:</span>
+                    <span id="req-progress-text" class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">0 / 9</span>
+                    <button id="btn-finish-early" type="button" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl transition">
+                        ไปรอบโบนัส →
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <!-- Left Column: Character Selector + Chat Dialogue -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3" id="character-tabs"></div>
+
+                    <div class="bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden flex flex-col">
+                        <div id="active-char-header" class="px-5 py-4 bg-gradient-to-r from-amber-50 to-white border-b border-slate-100 flex items-center gap-3.5"></div>
+
+                        <div id="chat-history" class="p-4 sm:p-5 space-y-3.5 max-h-[340px] min-h-[220px] overflow-y-auto chat-scroll bg-slate-50/60"></div>
+
+                        <div id="feedback-banner" class="hidden mx-4 sm:mx-5 mb-3 rounded-2xl p-3.5 text-xs sm:text-sm border pop-in"></div>
+
+                        <div class="p-4 sm:p-5 bg-white border-t border-slate-100">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <span class="text-xs font-bold text-slate-600">💬 เลือกคำถามที่ต้องการถาม:</span>
+                                <span id="quota-hint" class="text-xs font-semibold text-amber-700">เหลืออีก 8 คำถาม</span>
+                            </div>
+                            <div id="question-list" class="grid grid-cols-1 gap-2.5"></div>
+
+                            <div id="quota-done-box" class="hidden mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-3">
+                                <div class="text-sm text-amber-900 font-semibold text-center sm:text-left">
+                                    ⏰ คุณใช้โควตาคำถามครบทั้ง 8 ข้อแล้ว! พร้อมเข้าสู่รอบโบนัสคัดแยก Requirement หรือยัง?
+                                </div>
+                                <button id="btn-go-bonus" type="button" class="shrink-0 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md transition">
+                                    ไปรอบคัดแยกโบนัส →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Real-Time Requirement Log Sidebar -->
+                <aside class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200 p-5 sticky top-20">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                            <span>🗂️</span>
+                            <span>Requirement Log</span>
+                        </h3>
+                        <span id="log-count-badge" class="text-xs font-bold bg-slate-800 text-amber-300 px-2.5 py-0.5 rounded-full">0 รายการ</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 my-3 text-center">
+                        <div class="bg-blue-50 border border-blue-100 rounded-xl p-2">
+                            <div class="text-[11px] font-bold text-blue-700">FR</div>
+                            <div id="count-fr" class="text-lg font-extrabold text-blue-800">0</div>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-2">
+                            <div class="text-[11px] font-bold text-emerald-700">NFR</div>
+                            <div id="count-nfr" class="text-lg font-extrabold text-emerald-800">0</div>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-100 rounded-xl p-2">
+                            <div class="text-[11px] font-bold text-purple-700">BR</div>
+                            <div id="count-br" class="text-lg font-extrabold text-purple-800">0</div>
+                        </div>
+                    </div>
+
+                    <div id="req-log-list" class="space-y-2.5 max-h-[420px] overflow-y-auto chat-scroll pr-1">
+                        <div class="text-center py-8 text-slate-400 text-xs sm:text-sm">
+                            ยังไม่มีข้อมูลที่บันทึก<br>ลองเริ่มสัมภาษณ์ลูกค้าทางด้านซ้ายเลยค่ะ
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: BONUS CLASSIFICATION ==================== -->
+        <section id="screen-bonus" class="hidden fade-in max-w-3xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border border-amber-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-800 to-amber-800 text-white p-6 sm:p-8">
+                    <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold px-3 py-1 rounded-full mb-2">
+                        🎯 Mini Challenge (รอบโบนัส)
+                    </span>
+                    <h2 class="text-xl sm:text-2xl font-bold">ทดสอบการคัดแยก FR / NFR / BR</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                        อ่านประโยคความต้องการต่อไปนี้แล้วเลือกหมวดหมู่ให้ถูกต้อง ตอบถูกได้ข้อละ <strong>+10 คะแนน</strong>!
+                    </p>
+                    <div class="mt-4 flex items-center gap-3">
+                        <div class="flex-1 bg-white/15 rounded-full h-2.5 overflow-hidden">
+                            <div id="bonus-progress-bar" class="bg-amber-400 h-full transition-all duration-300" style="width: 25%"></div>
+                        </div>
+                        <span id="bonus-step-text" class="text-xs font-bold text-amber-300">ข้อ 1 / 4</span>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center mb-6">
+                        <div class="text-xs font-bold text-amber-700 uppercase tracking-wider mb-2">ข้อความความต้องการ</div>
+                        <p id="bonus-statement" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed"></p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5" id="bonus-options">
+                        <button type="button" data-choice="FR" class="bonus-choice p-4 rounded-2xl border-2 border-blue-200 bg-blue-50 hover:bg-blue-100 hover:border-blue-400 text-blue-900 font-bold transition flex flex-col items-center gap-1">
+                            <span class="text-lg">FR</span>
+                            <span class="text-xs font-normal text-blue-700">Functional Requirement</span>
+                        </button>
+                        <button type="button" data-choice="NFR" class="bonus-choice p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-400 text-emerald-900 font-bold transition flex flex-col items-center gap-1">
+                            <span class="text-lg">NFR</span>
+                            <span class="text-xs font-normal text-emerald-700">Non-Functional Req.</span>
+                        </button>
+                        <button type="button" data-choice="BR" class="bonus-choice p-4 rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 hover:border-purple-400 text-purple-900 font-bold transition flex flex-col items-center gap-1">
+                            <span class="text-lg">BR</span>
+                            <span class="text-xs font-normal text-purple-700">Business Rule</span>
+                        </button>
+                    </div>
+
+                    <div id="bonus-feedback" class="hidden rounded-2xl p-4 text-sm border mb-5 pop-in"></div>
+
+                    <div class="flex justify-end">
+                        <button id="btn-bonus-next" type="button" class="hidden bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-2.5 rounded-xl transition">
+                            ข้อถัดไป →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: SUMMARY DASHBOARD ==================== -->
+        <section id="screen-summary" class="hidden fade-in max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border border-amber-200 overflow-hidden">
+                <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-amber-900 text-white p-6 sm:p-10 text-center relative">
+                    <div class="text-xs font-semibold text-amber-300 uppercase tracking-widest mb-2">สรุปผลการปฏิบัติภารกิจ</div>
+                    <div id="summary-rank-emoji" class="text-5xl sm:text-6xl mb-2">🏆</div>
+                    <h2 id="summary-rank-title" class="text-2xl sm:text-3xl font-extrabold text-amber-400">Master Requirement Detective</h2>
+                    <p id="summary-player-info" class="text-slate-300 text-xs sm:text-sm mt-2"></p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6 max-w-2xl mx-auto">
+                        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+                            <div class="text-xs text-slate-300">คะแนนรวม</div>
+                            <div id="sum-total-score" class="text-2xl font-extrabold text-amber-300">0</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+                            <div class="text-xs text-slate-300">ความครบถ้วน</div>
+                            <div id="sum-completeness" class="text-2xl font-extrabold text-emerald-300">0%</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+                            <div class="text-xs text-slate-300">เก็บได้จริง</div>
+                            <div id="sum-req-count" class="text-2xl font-extrabold text-white">0/9</div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+                            <div class="text-xs text-slate-300">โบนัสคัดแยก</div>
+                            <div id="sum-bonus-score" class="text-2xl font-extrabold text-blue-300">0/40</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5">
+                            <h3 class="font-bold text-emerald-800 flex items-center gap-2 mb-3">
+                                <span>✅</span>
+                                <span>Requirements ที่เก็บได้</span>
+                            </h3>
+                            <div id="summary-collected-list" class="space-y-2.5 text-xs sm:text-sm"></div>
+                        </div>
+
+                        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-5">
+                            <h3 class="font-bold text-rose-800 flex items-center gap-2 mb-3">
+                                <span>🔍</span>
+                                <span>จุดที่พลาดไป (ควรเก็บเพิ่ม)</span>
+                            </h3>
+                            <div id="summary-missed-list" class="space-y-2.5 text-xs sm:text-sm"></div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button id="btn-restart" type="button" class="w-full sm:w-auto px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold shadow-lg shadow-amber-200 transition active:scale-[0.98]">
+                            🔄 เล่นใหม่อีกครั้ง
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-4 text-center text-xs text-slate-500">
+        สื่อการเรียนรู้รายวิชาการวิเคราะห์และออกแบบระบบ (System Analysis and Design) • Requirement Detective
+    </footer>
+
+    <script>
+        // ==================== WEB AUDIO API SOUND EFFECTS ====================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!soundEnabled) return null;
+            try {
+                if (!audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) audioCtx = new AudioContext();
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                return audioCtx;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function playTone(freq, duration = 0.12, type = 'sine', delay = 0) {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (err) {}
+        }
+
+        function sfxGood() {
+            playTone(523.25, 0.12, 'triangle', 0);
+            playTone(659.25, 0.14, 'triangle', 0.08);
+            playTone(783.99, 0.18, 'triangle', 0.16);
+        }
+        function sfxBad() {
+            playTone(280, 0.18, 'sawtooth', 0);
+            playTone(210, 0.22, 'sawtooth', 0.12);
+        }
+        function sfxClick() {
+            playTone(440, 0.06, 'sine', 0);
+        }
+        function sfxComplete() {
+            playTone(523.25, 0.14, 'triangle', 0);
+            playTone(659.25, 0.14, 'triangle', 0.1);
+            playTone(783.99, 0.14, 'triangle', 0.2);
+            playTone(1046.5, 0.35, 'triangle', 0.3);
+        }
+
+        // ==================== STAKEHOLDERS & REQUIREMENTS DATA ====================
+        const STAKEHOLDERS = [
+            {
+                id: 'may',
+                name: 'คุณเมย์',
+                role: 'เจ้าของร้าน',
+                avatar: '👩‍💼',
+                greeting: 'สวัสดีค่ะคุณนักวิเคราะห์ ช่วงนี้ลูกค้าบ่นเรื่องคิวหน้าร้านเยอะมาก เลยอยากทำระบบใหม่ ช่วยสอบถามสิ่งที่จำเป็นได้เลยนะคะ',
+                questions: [
+                    {
+                        id: 'may_q1',
+                        text: 'เวลาลูกค้ามาซื้อช่วงเร่งด่วน ปัญหาหลักที่เกิดขึ้นคืออะไร และอยากให้ระบบช่วยจัดการคิวอย่างไรคะ?',
+                        answer: 'ช่วง 8 โมงเช้าลูกค้าต่อแถวยาวมาก อยากให้ลูกค้าสแกน QR จองคิวและสั่งล่วงหน้าผ่านมือถือได้ พอเครื่องดื่มเสร็จระบบก็แจ้งเตือนบนหน้าจอหรือมือถือค่ะ',
+                        quality: 'good',
+                        points: 15,
+                        req: {
+                            id: 'REQ-1',
+                            type: 'FR',
+                            title: 'ระบบจองคิวและสั่งเครื่องดื่มออนไลน์',
+                            detail: 'ลูกค้าสามารถสแกน QR จองคิว สั่งเครื่องดื่ม และรับการแจ้งเตือนสถานะคิวได้',
+                            source: 'คุณเมย์ (เจ้าของร้าน)'
+                        },
+                        feedback: 'เยี่ยมมาก! เป็นคำถามปลายเปิดที่มุ่งหาปัญหาและเป้าหมายทางธุรกิจจริง'
+                    },
+                    {
+                        id: 'may_q2',
+                        text: 'ในช่วงเวลาที่ลูกค้าเข้าพร้อมกันเยอะ ๆ ระบบต้องรองรับการใช้งานและความเร็วในการตอบสนองระดับไหนคะ?',
+                        answer: 'ช่วงพีคจะมีลูกค้าเปิดใช้งานพร้อมกันราว 100 คนค่ะ ขอให้หน้าเว็บโหลดเร็วไม่เกิน 2 วินาที และระบบต้องไม่ล่มในช่วง 07:00–19:00 น. ทุกวัน',
+                        quality: 'good',
+                        points: 15,
+                        req: {
+                            id: 'REQ-2',
+                            type: 'NFR',
+                            title: 'ประสิทธิภาพและความพร้อมใช้งาน',
+                            detail: 'รองรับผู้ใช้พร้อมกัน 100 คน โหลดหน้าเว็บไม่เกิน 2 วินาที และเปิดใช้งานได้ตลอดช่วงเวลาขาย',
+                            source: 'คุณเมย์ (เจ้าของร้าน)'
+                        },
+                        feedback: 'ยอดเยี่ยม! คุณเจาะถามถึงเกณฑ์ที่วัดผลได้ (Measurable) จึงได้ NFR ที่ชัดเจน'
+                    },
+                    {
+                        id: 'may_q3',
+                        text: 'ร้านมีกฎหรือเงื่อนไขสำหรับลูกค้าที่จองคิวไว้แล้วแต่ไม่มารับสินค้าหรือขอยกเลิกไหมคะ?',
+                        answer: 'มีค่ะ ถ้าเครื่องดื่มเริ่มทำแล้วจะยกเลิกหรือคืนเงินไม่ได้ และถ้าเรียกคิวเกิน 15 นาทีแล้วยังไม่มารับ ระบบต้องตัดคิวอัตโนมัติ',
+                        quality: 'good',
+                        points: 10,
+                        req: {
+                            id: 'REQ-3',
+                            type: 'BR',
+                            title: 'เงื่อนไขการยกเลิกและตัดคิวอัตโนมัติ',
+                            detail: 'ห้ามยกเลิกเมื่อเริ่มชงแล้ว และตัดคิวอัตโนมัติหากไม่มารับภายใน 15 นาทีหลังเรียกคิว',
+                            source: 'คุณเมย์ (เจ้าของร้าน)'
+                        },
+                        feedback: 'เก่งมาก! กฎเกณฑ์ทางธุรกิจ (Business Rule) ช่วยป้องกันความสับสนตอนออกแบบ Logic'
+                    },
+                    {
+                        id: 'may_q4',
+                        text: 'อยากให้หน้าแอปเป็นสีชมพูพาสเทลและมีปุ่มกลม ๆ ไหมคะ?',
+                        answer: 'เอ่อ... เรื่องสีหรือหน้าตาปุ่มยังไม่ได้คิดเลยค่ะ แค่อยากให้ระบบแก้ปัญหาคิวมั่วให้ได้ก่อน',
+                        quality: 'bad',
+                        points: -5,
+                        req: null,
+                        feedback: 'พลาด! นี่เป็นคำถามเรื่องการออกแบบ UI (How) เร็วเกินไป ควรถามหาความต้องการ (What) ก่อน'
+                    }
+                ]
+            },
+            {
+                id: 'ton',
+                name: 'น้องต้น',
+                role: 'พนักงานหน้าเคาน์เตอร์',
+                avatar: '👨‍🍳',
+                greeting: 'หวัดดีครับพี่ ช่วงเช้าผมรับออเดอร์และชงคนเดียวแทบไม่ทัน ออเดอร์กระดาษก็หล่นหายบ่อย มีอะไรถามผมได้เลยครับ',
+                questions: [
+                    {
+                        id: 'ton_q1',
+                        text: 'ขั้นตอนตั้งแต่รับออเดอร์จนส่งมอบแก้วให้ลูกค้า มีจุดไหนที่ติดขัดหรือเกิดความผิดพลาดบ่อยที่สุดครับ?',
+                        answer: 'ชอบสลับคิวกับลืมระดับความหวานครับ ถ้ามีหน้าจอ KDS เรียงลำดับคิวให้ดูชัด ๆ พร้อมตัวหนังสือบอกความหวาน/ท็อปปิ้งตัวใหญ่ ๆ และกดเปลี่ยนสถานะ "กำลังทำ/เสร็จแล้ว" ได้จะดีมากเลย',
+                        quality: 'good',
+                        points: 15,
+                        req: {
+                            id: 'REQ-4',
+                            type: 'FR',
+                            title: 'หน้าจอแสดงคิวสำหรับหน้าเคาน์เตอร์ (KDS)',
+                            detail: 'แสดงรายการออเดอร์เรียงตามคิว ระบุความหวาน/ท็อปปิ้ง และอัปเดตสถานะได้',
+                            source: 'น้องต้น (หน้าเคาน์เตอร์)'
+                        },
+                        feedback: 'ถามได้ดีมาก! เจาะลึกปัญหาหน้างานจริง ทำให้ได้ Functional Requirement ที่ใช้งานได้จริง'
+                    },
+                    {
+                        id: 'ton_q2',
+                        text: 'เวลาทำงานหน้าร้านมือมักจะเปียกน้ำหรือเลอะนม อยากให้การใช้งานหน้าจอในร้านสะดวกอย่างไรครับ?',
+                        answer: 'จริงเลยครับพี่ ผมอยากให้ปุ่มกดบนหน้าจอมีขนาดใหญ่ กดด้วยนิ้วเดียวได้ง่าย ๆ ไม่ต้องพิมพ์ตัวหนังสือเยอะ เพื่อไม่ให้กดพลาดเวลาเร่งรีบ',
+                        quality: 'good',
+                        points: 10,
+                        req: {
+                            id: 'REQ-5',
+                            type: 'NFR',
+                            title: 'ความสะดวกในการใช้งาน (Usability)',
+                            detail: 'อินเทอร์เฟซหน้าร้านมีปุ่มขนาดใหญ่ แตะง่าย ลดขั้นตอนการพิมพ์ขณะทำงานเร่งด่วน',
+                            source: 'น้องต้น (หน้าเคาน์เตอร์)'
+                        },
+                        feedback: 'เยี่ยม! สังเกตบริบทการทำงานจริง ทำให้ได้ NFR ด้าน Usability ที่ตรงใจผู้ใช้'
+                    },
+                    {
+                        id: 'ton_q3',
+                        text: 'ถ้าวัตถุดิบอย่างนมโอ๊ตหรือเมล็ดกาแฟหมดระหว่างวัน ปกติร้านจัดการอย่างไรครับ?',
+                        answer: 'ถ้าหมดผมจะแจ้งในระบบให้ขึ้นสถานะ "หมดชั่วคราว" เพื่อไม่ให้ลูกค้ากดสั่งเมนูนั้นได้ครับ เพราะเคยมีคนสั่งจ่ายเงินแล้วของหมดต้องคืนเงินยุ่งยากมาก',
+                        quality: 'good',
+                        points: 10,
+                        req: {
+                            id: 'REQ-6',
+                            type: 'BR',
+                            title: 'ระงับการขายเมนูเมื่อวัตถุดิบหมด',
+                            detail: 'เมื่อวัตถุดิบหมดชั่วคราว ระบบต้องปิดรับออเดอร์เมนูที่เกี่ยวข้องทันทีเพื่อป้องกันการขายเกินจริง',
+                            source: 'น้องต้น (หน้าเคาน์เตอร์)'
+                        },
+                        feedback: 'ยอดเยี่ยม! ได้กฎสำคัญที่ช่วยเชื่อมโยงระหว่างสต็อกและการรับออเดอร์'
+                    },
+                    {
+                        id: 'ton_q4',
+                        text: 'ระบบใช้ง่ายไหม? ถ้าให้กดตามปกติคงโอเคเนอะ?',
+                        answer: 'อืม... ก็คงโอเคมั้งครับ ผมยังไม่เห็นหน้าจอเลยบอกไม่ถูกเหมือนกัน',
+                        quality: 'bad',
+                        points: 0,
+                        req: null,
+                        feedback: 'คำถามปลายปิดและคลุมเครือ! คำว่า "ใช้ง่าย" วัดผลไม่ได้และไม่ช่วยให้ได้ข้อมูลใหม่'
+                    }
+                ]
+            },
+            {
+                id: 'nok',
+                name: 'พี่นก',
+                role: 'ฝ่ายบัญชี',
+                avatar: '👩‍💻',
+                greeting: 'สวัสดีค่ะ พี่ดูเรื่องยอดเงินและภาษี ทุกเย็นต้องมานั่งรวมบิลกระดาษกับสลิปโอนเงินเอง ปวดหัวมากเลยค่ะ',
+                questions: [
+                    {
+                        id: 'nok_q1',
+                        text: 'ตอนปิดรอบบัญชีประจำวัน พี่นกต้องการรายงานหรือข้อมูลสรุปอะไรจากระบบบ้างคะ?',
+                        answer: 'อยากให้ระบบสรุปยอดขายรายวัน แยกตามช่องทางชำระเงิน (เงินสด, QR PromptPay) และส่งออกเป็นไฟล์ Excel หรือ PDF เพื่อนำไปลงบัญชีได้ทันทีค่ะ',
+                        quality: 'good',
+                        points: 15,
+                        req: {
+                            id: 'REQ-7',
+                            type: 'FR',
+                            title: 'ออกรายงานสรุปยอดขายและส่งออกไฟล์',
+                            detail: 'สร้างรายงานยอดขายรายวันแยกตามช่องทางชำระเงิน และส่งออกเป็น Excel/PDF ได้',
+                            source: 'พี่นก (ฝ่ายบัญชี)'
+                        },
+                        feedback: 'ชัดเจนมาก! ได้ความต้องการด้านรายงาน (Reporting) ที่ครบถ้วน'
+                    },
+                    {
+                        id: 'nok_q2',
+                        text: 'ในมุมของความปลอดภัยข้อมูลการเงินและข้อมูลลูกค้า พี่นกมีข้อกังวลหรือมาตรฐานอะไรที่ต้องดูแลไหมคะ?',
+                        answer: 'สำคัญมากค่ะ ข้อมูลลูกค้าและยอดเงินต้องมีการเข้ารหัส (Encryption) และกำหนดสิทธิ์การเข้าถึง เฉพาะเจ้าของร้านกับฝ่ายบัญชีเท่านั้นที่ดูรายงานยอดเงินได้ รวมถึงสอดคล้องกับ PDPA',
+                        quality: 'good',
+                        points: 15,
+                        req: {
+                            id: 'REQ-8',
+                            type: 'NFR',
+                            title: 'ความปลอดภัยและการคุ้มครองข้อมูล (Security & PDPA)',
+                            detail: 'เข้ารหัสข้อมูลสำคัญ จำกัดสิทธิ์การเข้าถึงรายงานการเงินตามบทบาท และปฏิบัติตาม PDPA',
+                            source: 'พี่นก (ฝ่ายบัญชี)'
+                        },
+                        feedback: 'สุดยอด! ได้ทั้ง Security และ Compliance ซึ่งจำเป็นมากสำหรับระบบที่มีการชำระเงิน'
+                    },
+                    {
+                        id: 'nok_q3',
+                        text: 'การคำนวณภาษีมูลค่าเพิ่มและโปรโมชันส่วนลด มีกติกาเฉพาะของร้านไหมคะ?',
+                        answer: 'ราคาที่แสดงบนเมนูรวม VAT 7% แล้วค่ะ และส่วนลดสมาชิกไม่สามารถใช้ซ้อนกับคูปองโปรโมชันพิเศษได้',
+                        quality: 'good',
+                        points: 10,
+                        req: {
+                            id: 'REQ-9',
+                            type: 'BR',
+                            title: 'กฎการคิด VAT และการใช้ส่วนลด',
+                            detail: 'ราคาสินค้ารวม VAT 7% และไม่อนุญาตให้ใช้ส่วนลดสมาชิกซ้อนกับโปรโมชันอื่น',
+                            source: 'พี่นก (ฝ่ายบัญชี)'
+                        },
+                        feedback: 'เยี่ยมมาก! ข้อกำหนดด้านภาษีและการคิดเงินเป็น Business Rule ที่ห้ามพลาดเด็ดขาด'
+                    },
+                    {
+                        id: 'nok_q4',
+                        text: 'เราเขียนระบบด้วยภาษา Python หรือ PHP ดีคะพี่?',
+                        answer: 'พี่ไม่รู้จักภาษาโปรแกรมหรอกค่ะ เอาอะไรก็ได้ที่ทำให้ยอดเงินไม่เพี้ยนก็พอ',
+                        quality: 'bad',
+                        points: -5,
+                        req: null,
+                        feedback: 'ไม่ควรถามลูกค้าเรื่องเทคโนโลยีฝั่งเทคนิค (Implementation) เพราะอยู่นอกบทบาทของผู้ใช้'
+                    }
+                ]
+            }
+        ];
+
+        const BONUS_QUESTIONS = [
+            {
+                statement: 'ระบบต้องบันทึกข้อมูลประวัติการสั่งซื้อของลูกค้าเพื่อสะสมแต้มสมาชิก',
+                answer: 'FR',
+                explain: 'เป็น Functional Requirement (FR) เพราะระบุหน้าที่หรือฟังก์ชันที่ระบบต้อง "ทำได้"'
+            },
+            {
+                statement: 'หน้าแอปพลิเคชันต้องโหลดหน้าชำระเงินเสร็จภายในไม่เกิน 2 วินาที',
+                answer: 'NFR',
+                explain: 'เป็น Non-Functional Requirement (NFR) เพราะระบุเกณฑ์คุณภาพด้านประสิทธิภาพ (Performance)'
+            },
+            {
+                statement: 'ลูกค้าจะได้รับเครื่องดื่มฟรี 1 แก้ว เมื่อสะสมแต้มครบ 10 แต้มภายใน 6 เดือน',
+                answer: 'BR',
+                explain: 'เป็น Business Rule (BR) เพราะเป็นกฎเกณฑ์หรือนโยบายทางธุรกิจของร้าน'
+            },
+            {
+                statement: 'ข้อมูลรหัสผ่านและเบอร์โทรศัพท์ลูกค้าต้องถูกเข้ารหัสตามมาตรฐาน PDPA',
+                answer: 'NFR',
+                explain: 'เป็น Non-Functional Requirement (NFR) ด้านความปลอดภัยและการปฏิบัติตามกฎหมาย (Security & Compliance)'
+            }
+        ];
+
+        const MAX_QUOTA = 8;
+        const TOTAL_REQS = 9;
+
+        // ==================== GAME STATE ====================
+        let state = {
+            playerName: '',
+            playerId: '',
+            quotaLeft: MAX_QUOTA,
+            score: 0,
+            bonusScore: 0,
+            activeCharId: 'may',
+            askedIds: new Set(),
+            collectedReqs: [],
+            chatLogs: { may: [], ton: [], nok: [] },
+            bonusIndex: 0,
+            bonusAnswered: false
+        };
+
+        const $ = (id) => document.getElementById(id);
+
+        function showScreen(screenId) {
+            ['screen-start', 'screen-interview', 'screen-bonus', 'screen-summary'].forEach(id => {
+                $(id).classList.add('hidden');
+            });
+            $(screenId).classList.remove('hidden');
+            const showStats = screenId === 'screen-interview' || screenId === 'screen-bonus';
+            $('top-stats').classList.toggle('hidden', !showStats);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function getTypeBadgeClass(type) {
+            if (type === 'FR') return 'bg-blue-100 text-blue-800 border-blue-200';
+            if (type === 'NFR') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+            return 'bg-purple-100 text-purple-800 border-purple-200';
+        }
+
+        function updateTopStats() {
+            $('stat-quota').textContent = `${state.quotaLeft}/${MAX_QUOTA}`;
+            $('stat-score').textContent = state.score;
+            $('req-progress-text').textContent = `${state.collectedReqs.length} / ${TOTAL_REQS}`;
+            $('quota-hint').textContent = state.quotaLeft > 0
+                ? `เหลืออีก ${state.quotaLeft} คำถาม`
+                : 'โควตาคำถามหมดแล้ว';
+        }
+
+        // ==================== INTERVIEW PHASE ====================
+        function renderCharacterTabs() {
+            const container = $('character-tabs');
+            container.innerHTML = '';
+            STAKEHOLDERS.forEach(char => {
+                const isActive = char.id === state.activeCharId;
+                const askedCount = char.questions.filter(q => state.askedIds.has(q.id)).length;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `p-3 rounded-2xl border-2 text-left transition flex flex-col sm:flex-row items-center gap-2 sm:gap-3 ${
+                    isActive
+                        ? 'bg-amber-50 border-amber-500 shadow-sm'
+                        : 'bg-white border-slate-200 hover:border-amber-300'
+                }`;
+                btn.innerHTML = `
+                    <span class="text-2xl sm:text-3xl">${char.avatar}</span>
+                    <div class="min-w-0 text-center sm:text-left">
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm truncate">${char.name}</div>
+                        <div class="text-[10px] sm:text-xs text-slate-500 truncate">${char.role}</div>
+                        <div class="text-[10px] font-semibold text-amber-700 mt-0.5">ถามแล้ว ${askedCount}/${char.questions.length}</div>
+                    </div>
+                `;
+                btn.addEventListener('click', () => {
+                    sfxClick();
+                    state.activeCharId = char.id;
+                    $('feedback-banner').classList.add('hidden');
+                    renderInterviewScreen();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function renderInterviewScreen() {
+            renderCharacterTabs();
+            updateTopStats();
+
+            const char = STAKEHOLDERS.find(c => c.id === state.activeCharId);
+            $('active-char-header').innerHTML = `
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-center text-2xl">${char.avatar}</div>
+                <div>
+                    <div class="font-bold text-slate-800 text-sm sm:text-base">${char.name}</div>
+                    <div class="text-xs text-slate-500">${char.role}</div>
+                </div>
+            `;
+
+            if (state.chatLogs[char.id].length === 0) {
+                state.chatLogs[char.id].push({ sender: 'char', text: char.greeting });
+            }
+
+            const chatBox = $('chat-history');
+            chatBox.innerHTML = state.chatLogs[char.id].map(msg => {
+                if (msg.sender === 'sa') {
+                    return `
+                        <div class="flex justify-end">
+                            <div class="max-w-[85%] bg-slate-800 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm shadow-sm">
+                                <div class="text-[10px] text-amber-300 font-semibold mb-0.5">คุณ (System Analyst)</div>
+                                ${msg.text}
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-start items-start gap-2">
+                        <span class="text-xl mt-1">${char.avatar}</span>
+                        <div class="max-w-[85%] bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-2.5 text-xs sm:text-sm shadow-sm">
+                            <div class="text-[10px] text-amber-700 font-semibold mb-0.5">${char.name}</div>
+                            ${msg.text}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const qList = $('question-list');
+            qList.innerHTML = '';
+            const quotaOut = state.quotaLeft <= 0;
+
+            char.questions.forEach(q => {
+                const asked = state.askedIds.has(q.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = asked || quotaOut;
+                btn.className = `w-full text-left p-3.5 rounded-2xl border text-xs sm:text-sm transition flex items-start justify-between gap-3 ${
+                    asked || quotaOut
+                        ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                        : 'bg-white border-amber-200 hover:bg-amber-50 hover:border-amber-400 text-slate-800 shadow-sm active:scale-[0.99]'
+                }`;
+                btn.innerHTML = `
+                    <span class="leading-relaxed">${q.text}</span>
+                    ${asked ? '<span class="shrink-0 text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">ถามแล้ว</span>' : '<span class="shrink-0 text-amber-500 font-bold">ถาม →</span>'}
+                `;
+                if (!asked && !quotaOut) {
+                    btn.addEventListener('click', () => handleAskQuestion(char, q));
+                }
+                qList.appendChild(btn);
+            });
+
+            $('quota-done-box').classList.toggle('hidden', !quotaOut);
+            renderRequirementLog();
+        }
+
+        function handleAskQuestion(char, q) {
+            state.askedIds.add(q.id);
+            state.quotaLeft -= 1;
+            state.score += q.points;
+
+            state.chatLogs[char.id].push({ sender: 'sa', text: q.text });
+            state.chatLogs[char.id].push({ sender: 'char', text: q.answer });
+
+            const banner = $('feedback-banner');
+            banner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (q.quality === 'good' && q.req) {
+                sfxGood();
+                state.collectedReqs.push(q.req);
+                banner.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                banner.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                        <span class="font-bold">✨ เก็บ Requirement ได้! (+${q.points} คะแนน)</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${getTypeBadgeClass(q.req.type)}">${q.req.type}</span>
+                    </div>
+                    <p class="text-xs leading-relaxed">${q.feedback} — บันทึก <strong>"${q.req.title}"</strong> ลงใน Requirement Log แล้ว</p>
+                `;
+            } else {
+                sfxBad();
+                banner.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                const ptsText = q.points < 0 ? `${q.points} คะแนน` : '0 คะแนน';
+                banner.innerHTML = `
+                    <div class="font-bold mb-1">⚠️ ไม่ได้รับ Requirement (${ptsText})</div>
+                    <p class="text-xs leading-relaxed">${q.feedback}</p>
+                `;
+            }
+
+            renderInterviewScreen();
+        }
+
+        function renderRequirementLog() {
+            $('count-fr').textContent = state.collectedReqs.filter(r => r.type === 'FR').length;
+            $('count-nfr').textContent = state.collectedReqs.filter(r => r.type === 'NFR').length;
+            $('count-br').textContent = state.collectedReqs.filter(r => r.type === 'BR').length;
+            $('log-count-badge').textContent = `${state.collectedReqs.length} รายการ`;
+
+            const list = $('req-log-list');
+            if (state.collectedReqs.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs sm:text-sm">
+                        ยังไม่มีข้อมูลที่บันทึก<br>ลองเริ่มสัมภาษณ์ลูกค้าทางด้านซ้ายเลยค่ะ
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.collectedReqs.map(r => `
+                <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/80 pop-in">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getTypeBadgeClass(r.type)}">${r.type}</span>
+                        <span class="text-[10px] text-slate-500">${r.source}</span>
+                    </div>
+                    <div class="font-bold text-slate-800 text-xs sm:text-sm">${r.title}</div>
+                    <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${r.detail}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==================== BONUS ROUND ====================
+        function startBonusRound() {
+            state.bonusIndex = 0;
+            state.bonusScore = 0;
+            showScreen('screen-bonus');
+            renderBonusQuestion();
+        }
+
+        function renderBonusQuestion() {
+            state.bonusAnswered = false;
+            const q = BONUS_QUESTIONS[state.bonusIndex];
+            const total = BONUS_QUESTIONS.length;
+            $('bonus-step-text').textContent = `ข้อ ${state.bonusIndex + 1} / ${total}`;
+            $('bonus-progress-bar').style.width = `${((state.bonusIndex + 1) / total) * 100}%`;
+            $('bonus-statement').textContent = `"${q.statement}"`;
+            $('bonus-feedback').classList.add('hidden');
+            $('btn-bonus-next').classList.add('hidden');
+
+            document.querySelectorAll('.bonus-choice').forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'ring-2', 'ring-emerald-500', 'ring-rose-500');
+            });
+        }
+
+        function handleBonusChoice(choice) {
+            if (state.bonusAnswered) return;
+            state.bonusAnswered = true;
+            const q = BONUS_QUESTIONS[state.bonusIndex];
+            const isCorrect = choice === q.answer;
+            const fb = $('bonus-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+            if (isCorrect) {
+                sfxGood();
+                state.score += 10;
+                state.bonusScore += 10;
+                fb.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                fb.innerHTML = `<div class="font-bold">✅ ถูกต้อง! (+10 คะแนน)</div><p class="text-xs mt-1">${q.explain}</p>`;
+            } else {
+                sfxBad();
+                fb.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+                fb.innerHTML = `<div class="font-bold">❌ ยังไม่ถูก (เฉลย: ${q.answer})</div><p class="text-xs mt-1">${q.explain}</p>`;
+            }
+
+            updateTopStats();
+            document.querySelectorAll('.bonus-choice').forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.choice === q.answer) {
+                    btn.classList.add('ring-2', 'ring-emerald-500');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            const nextBtn = $('btn-bonus-next');
+            nextBtn.textContent = state.bonusIndex < BONUS_QUESTIONS.length - 1 ? 'ข้อถัดไป →' : 'ดูสรุปผลภารกิจ 🏆';
+            nextBtn.classList.remove('hidden');
+        }
+
+        // ==================== SUMMARY DASHBOARD ====================
+        function showSummary() {
+            sfxComplete();
+            showScreen('screen-summary');
+
+            const allReqs = [];
+            STAKEHOLDERS.forEach(c => c.questions.forEach(q => {
+                if (q.req) allReqs.push(q.req);
+            }));
+
+            const collectedIds = new Set(state.collectedReqs.map(r => r.id));
+            const missedReqs = allReqs.filter(r => !collectedIds.has(r.id));
+            const completeness = Math.round((state.collectedReqs.length / TOTAL_REQS) * 100);
+
+            let rankEmoji = '🌱', rankTitle = 'Junior System Analyst';
+            if (completeness >= 75 && state.score >= 100) {
+                rankEmoji = '🏆'; rankTitle = 'Master Requirement Detective';
+            } else if (completeness >= 50 || state.score >= 65) {
+                rankEmoji = '🕵️‍♂️'; rankTitle = 'Smart System Analyst';
+            }
+
+            $('summary-rank-emoji').textContent = rankEmoji;
+            $('summary-rank-title').textContent = rankTitle;
+
+            const infoParts = [];
+            if (state.playerName) infoParts.push(`ผู้เล่น: ${state.playerName}`);
+            if (state.playerId) infoParts.push(`รหัส: ${state.playerId}`);
+            $('summary-player-info').textContent = infoParts.length ? infoParts.join(' • ') : 'กรณีศึกษา: Smart Café Queue & POS';
+
+            $('sum-total-score').textContent = state.score;
+            $('sum-completeness').textContent = `${completeness}%`;
+            $('sum-req-count').textContent = `${state.collectedReqs.length}/${TOTAL_REQS}`;
+            $('sum-bonus-score').textContent = `${state.bonusScore}/40`;
+
+            $('summary-collected-list').innerHTML = state.collectedReqs.length
+                ? state.collectedReqs.map(r => `
+                    <div class="bg-white border border-emerald-200 rounded-xl p-3">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getTypeBadgeClass(r.type)}">${r.type}</span>
+                        <div class="font-bold text-slate-800 mt-1">${r.title}</div>
+                        <div class="text-slate-600 text-[11px] mt-0.5">${r.detail}</div>
+                    </div>
+                `).join('')
+                : '<p class="text-slate-500 text-xs">ยังไม่ได้เก็บ Requirement เลยค่ะ ลองใหม่อีกครั้งนะ!</p>';
+
+            $('summary-missed-list').innerHTML = missedReqs.length
+                ? missedReqs.map(r => `
+                    <div class="bg-white border border-rose-200 rounded-xl p-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getTypeBadgeClass(r.type)}">${r.type}</span>
+                            <span class="text-[10px] text-rose-600 font-semibold">${r.source}</span>
+                        </div>
+                        <div class="font-bold text-slate-800 mt-1">${r.title}</div>
+                        <div class="text-slate-600 text-[11px] mt-0.5">${r.detail}</div>
+                    </div>
+                `).join('')
+                : '<p class="text-emerald-700 font-bold text-xs">🎉 สุดยอด! คุณเก็บครบทุกความต้องการที่สำคัญแล้ว!</p>';
+        }
+
+        function resetGame() {
+            sfxClick();
+            state = {
+                playerName: $('player-name').value.trim(),
+                playerId: $('player-id').value.trim(),
+                quotaLeft: MAX_QUOTA,
+                score: 0,
+                bonusScore: 0,
+                activeCharId: 'may',
+                askedIds: new Set(),
+                collectedReqs: [],
+                chatLogs: { may: [], ton: [], nok: [] },
+                bonusIndex: 0,
+                bonusAnswered: false
+            };
+            $('feedback-banner').classList.add('hidden');
+            showScreen('screen-start');
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        $('sound-toggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            $('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            $('sound-label').textContent = soundEnabled ? 'เสียง: เปิด' : 'เสียง: ปิด';
+            if (soundEnabled) sfxClick();
+        });
+
+        $('btn-start').addEventListener('click', () => {
+            sfxClick();
+            state.playerName = $('player-name').value.trim();
+            state.playerId = $('player-id').value.trim();
+            showScreen('screen-interview');
+            renderInterviewScreen();
+        });
+
+        $('btn-finish-early').addEventListener('click', () => {
+            sfxClick();
+            startBonusRound();
+        });
+
+        $('btn-go-bonus').addEventListener('click', () => {
+            sfxClick();
+            startBonusRound();
+        });
+
+        document.querySelectorAll('.bonus-choice').forEach(btn => {
+            btn.addEventListener('click', () => handleBonusChoice(btn.dataset.choice));
+        });
+
+        $('btn-bonus-next').addEventListener('click', () => {
+            sfxClick();
+            if (state.bonusIndex < BONUS_QUESTIONS.length - 1) {
+                state.bonusIndex += 1;
+                renderBonusQuestion();
+            } else {
+                showSummary();
+            }
+        });
+
+        $('btn-restart').addEventListener('click', resetGame);
+    </script>
+</body>
+</html>
